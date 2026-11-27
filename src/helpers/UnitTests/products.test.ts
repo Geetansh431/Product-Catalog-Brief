@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { buildProductsUrl, hasMore, parseProductsPage } from "../products.ts";
+import { buildProductsUrl, hasMore, mergeProducts, parseProductsPage } from "../products.ts";
+import type { Product } from "../products.ts";
 
 function makeProductData(): Record<string, unknown> {
   return {
@@ -128,5 +129,36 @@ describe("hasMore", () => {
 
   test("is false for an empty catalog", () => {
     expect(hasMore(0, 0)).toBe(false);
+  });
+});
+
+describe("mergeProducts", () => {
+  function productWithId(id: number): Product {
+    return { ...(makeProductData() as Product), id };
+  }
+
+  test("appends new products after the current ones, in order", () => {
+    const merged = mergeProducts([productWithId(1), productWithId(2)], [productWithId(3)]);
+
+    expect(merged.map((product) => product.id)).toEqual([1, 2, 3]);
+  });
+
+  test("skips products that are already loaded", () => {
+    const merged = mergeProducts(
+      [productWithId(1), productWithId(2)],
+      [productWithId(2), productWithId(3)],
+    );
+
+    expect(merged.map((product) => product.id)).toEqual([1, 2, 3]);
+  });
+
+  test("returns the current products when nothing is new", () => {
+    const merged = mergeProducts([productWithId(1)], [productWithId(1)]);
+
+    expect(merged.map((product) => product.id)).toEqual([1]);
+  });
+
+  test("works from an empty list", () => {
+    expect(mergeProducts([], [productWithId(1)]).map((product) => product.id)).toEqual([1]);
   });
 });

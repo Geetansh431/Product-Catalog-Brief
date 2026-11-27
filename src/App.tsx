@@ -1,7 +1,12 @@
+import { ProductList } from "./ProductList/ProductList.tsx";
+import "./App.css";
+
 export function App() {
   return (
-    <main>
-      <h1>Razorpay Practice</h1>
+    <main className="app">
+      <h1 className="app__title">Product Catalog</h1>
+      <input placeholder="Search Bar"></input>
+      <ProductList />
     </main>
   );
 }

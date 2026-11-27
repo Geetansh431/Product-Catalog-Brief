@@ -19,12 +19,14 @@ export type ProductsPage = {
 export const PAGE_SIZE = 12;
 export const API_BASE = "https://dummyjson.com";
 export const SELECT_FIELDS = "title,price,thumbnail,rating,availabilityStatus";
+export const DELAY = "1500";
 
 export function buildProductsUrl(skip: number): string {
   const url = new URL("/products", API_BASE);
   url.searchParams.set("limit", String(PAGE_SIZE));
   url.searchParams.set("skip", String(skip));
   url.searchParams.set("select", SELECT_FIELDS);
+  url.searchParams.set("delay", DELAY);
   return url.toString();
 }
 
@@ -33,7 +35,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isAvailabilityStatus(value: unknown): value is AvailabilityStatus {
-  return value === "In Stock" || value === "Low Stock" || value === "Out of Stock";
+  return (
+    value === "In Stock" || value === "Low Stock" || value === "Out of Stock"
+  );
 }
 
 function parseProduct(data: unknown): Product {
@@ -49,7 +53,9 @@ function parseProduct(data: unknown): Product {
     typeof thumbnail !== "string" ||
     !isAvailabilityStatus(availabilityStatus)
   ) {
-    throw new Error("Invalid product: a field is missing or has the wrong type");
+    throw new Error(
+      "Invalid product: a field is missing or has the wrong type",
+    );
   }
   return { id, title, price, rating, availabilityStatus, thumbnail };
 }
@@ -76,4 +82,13 @@ export function parseProductsPage(data: unknown): ProductsPage {
 
 export function hasMore(loadedCount: number, total: number): boolean {
   return loadedCount < total;
+}
+
+export function mergeProducts(
+  current: Product[],
+  incoming: Product[],
+): Product[] {
+  const knownIds = new Set(current.map((product) => product.id));
+  const fresh = incoming.filter((product) => !knownIds.has(product.id));
+  return [...current, ...fresh];
 }

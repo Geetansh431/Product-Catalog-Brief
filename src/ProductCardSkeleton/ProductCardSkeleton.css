@@ -1,0 +1,65 @@
+/* Same box as .product-card (padding, border, gap) so cards replace skeletons without a jump. */
+.product-card-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0.75rem;
+  border: 1px solid #d9d9d9;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.product-card-skeleton__block {
+  border-radius: 6px;
+  background-color: #ececec;
+  background-image: linear-gradient(90deg, #ececec 0%, #f7f7f7 50%, #ececec 100%);
+  background-size: 200% 100%;
+  animation: product-card-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Square like the card image. */
+.product-card-skeleton__image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+}
+
+/* Heights follow the line heights of the card text. */
+.product-card-skeleton__title {
+  width: 85%;
+  height: 1.3rem;
+}
+
+.product-card-skeleton__price {
+  width: 35%;
+  height: 1.4rem;
+}
+
+.product-card-skeleton__rating {
+  width: 50%;
+  height: 1.1rem;
+}
+
+.product-card-skeleton__stock {
+  width: 30%;
+  height: 1.6rem;
+  margin-top: auto;
+  border-radius: 999px;
+}
+
+@keyframes product-card-skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card-skeleton__block {
+    animation: none;
+  }
+}
